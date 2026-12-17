@@ -40,6 +40,7 @@ function App() {
   const setVoiceEnabled = useSettingsStore((state) => state.setVoiceEnabled)
   const voiceMode = useSettingsStore((state) => state.voiceMode)
   const [pttHeld, setPttHeld] = useState(false)
+  const [holdMuted, setHoldMuted] = useState(false)
 
   const { currentFlow, executionState } = useFlowStore()
   const isRunning = executionState === "running"
@@ -99,9 +100,11 @@ function App() {
       if (connectedRef.current) setVoiceEnabled(!voiceEnabledRef.current)
     })
     const unlistenPtt = listen<{ held: boolean }>("ptt_state", (event) => setPttHeld(event.payload.held))
+    const unlistenHoldMute = listen<{ held: boolean }>("hold_mute_state", (event) => setHoldMuted(event.payload.held))
     return () => {
       unlistenToggle.then((f) => f())
       unlistenPtt.then((f) => f())
+      unlistenHoldMute.then((f) => f())
     }
   }, [setVoiceEnabled])
 
@@ -123,6 +126,7 @@ function App() {
                 voiceEnabled={voiceEnabled}
                 voiceMode={voiceMode}
                 pttHeld={pttHeld}
+                holdMuted={holdMuted}
                 onToggleVoice={() => setVoiceEnabled(!voiceEnabled)}
                 voiceDisabled={false}
               />

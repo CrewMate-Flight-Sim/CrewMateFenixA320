@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.9.2] - Unreleased
+
+- Talking to ATC in another app could trigger the FO - a new Hold to Mute button in Settings mutes the mic while held, and can be the same button as your ATC talk key - @marxio09dio
+
 ## [0.9.1] - 2026-11-13
 
 - Engine cool down was 5 minutes; it is now 3 minutes - @marxio09dio
