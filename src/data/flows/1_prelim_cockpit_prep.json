@@ -47,25 +47,6 @@
       "skip_verify": true,
       "sound_on_execute": "fire_test.ogg"
     },
-    {
-      "label": "APU Master ON",
-      "read": "(L:S_OH_ELEC_APU_MASTER)",
-      "on": "1 (>L:S_OH_ELEC_APU_MASTER)",
-      "expect": 1,
-      "wait_ms": 3000,
-      "only_if": { "read": "(L:I_OH_ELEC_EXT_PWR_L)", "one_of": [0] }
-    },
-    {
-      "label": "APU Start",
-      "read": "(L:I_OH_ELEC_APU_START_L)",
-      "on": "S_OH_ELEC_APU_START",
-      "expect": 1,
-      "press": true,
-      "only_if": [
-        { "read": "(L:I_OH_ELEC_EXT_PWR_L)", "one_of": [0] },
-        { "read": "(L:I_OH_ELEC_APU_START_U)", "one_of": [0] }
-      ]
-    },
     { "label": "IR 1 NAV", "read": "(L:S_OH_NAV_IR1_MODE)", "on": "1 (>L:S_OH_NAV_IR1_MODE)", "expect": 1 },
     { "label": "IR 2 NAV", "read": "(L:S_OH_NAV_IR2_MODE)", "on": "1 (>L:S_OH_NAV_IR2_MODE)", "expect": 1 },
     { "label": "IR 3 NAV", "read": "(L:S_OH_NAV_IR3_MODE)", "on": "1 (>L:S_OH_NAV_IR3_MODE)", "expect": 1 },
