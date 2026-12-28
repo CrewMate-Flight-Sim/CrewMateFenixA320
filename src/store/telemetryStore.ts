@@ -1,7 +1,9 @@
 import { create } from "zustand"
 
-// Keys are the SIM_VARS keys in useSimConnection.ts; SimConnect sends booleans as numbers too
-export type Telemetry = Record<string, number>
+import type { SIM_VARS } from "@/hooks/useSimConnection"
+
+// Typed from SIM_VARS so a misspelt or removed key fails the build; SimConnect sends booleans as numbers too
+export type Telemetry = Record<(typeof SIM_VARS)[number]["key"], number>
 
 type ConnectionStatus = "disconnected" | "connecting" | "connected" | "error"
 
@@ -24,3 +26,13 @@ export const useTelemetryStore = create<TelemetryStore>()((set) => ({
   setStatus: (status) => set({ status }),
   setAircraftTitle: (title) => set({ aircraftTitle: title })
 }))
+
+const N1_IDLE_MAX = 15
+
+export const isParked = ({ telemetry: t }: TelemetryStore) =>
+  t !== null &&
+  t.onGround > 0.5 &&
+  t.engine1N1 < N1_IDLE_MAX &&
+  t.engine2N1 < N1_IDLE_MAX &&
+  t.engineMaster1 < 0.5 &&
+  t.engineMaster2 < 0.5

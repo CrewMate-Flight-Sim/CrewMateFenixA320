@@ -7,7 +7,7 @@ import { useTelemetryStore } from "@/store/telemetryStore"
 import type { Telemetry } from "@/store/telemetryStore"
 
 // Sent to the backend once per connection; it then pushes the values on "telemetry_data"
-const SIM_VARS: { key: string; expression: string }[] = [
+export const SIM_VARS = [
   { key: "ias", expression: "(A:AIRSPEED INDICATED,Knots)" },
   { key: "alt", expression: "(A:INDICATED ALTITUDE,Feet)" },
   { key: "radioAlt", expression: "(A:PLANE ALT ABOVE GROUND,Feet)" },
@@ -75,7 +75,7 @@ const SIM_VARS: { key: string; expression: string }[] = [
   { key: "glideDeviation", expression: "(A:NAV GLIDE SLOPE ERROR:3,Degrees)" },
   { key: "locValid", expression: "(A:NAV HAS LOCALIZER:3,Bool)" },
   { key: "glideValid", expression: "(A:NAV HAS GLIDE SLOPE:3,Bool)" }
-]
+] as const satisfies readonly { key: string; expression: string }[]
 
 const RETRY_INTERVAL_MS = 5000
 const STREAM_INTERVAL_MS = 16
@@ -141,9 +141,9 @@ export function useSimConnection() {
 
     let unlistenTelemetry: (() => void) | null = null
     const setupTelemetryListener = async () => {
-      unlistenTelemetry = await listen<Record<string, number>>("telemetry_data", (event) => {
+      unlistenTelemetry = await listen<Telemetry>("telemetry_data", (event) => {
         const s = useTelemetryStore.getState()
-        s.setTelemetry(event.payload as Telemetry)
+        s.setTelemetry(event.payload)
         if (s.status !== "connected") {
           s.setStatus("connected")
         }

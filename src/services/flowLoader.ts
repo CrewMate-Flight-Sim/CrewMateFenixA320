@@ -120,7 +120,7 @@ async function resolveStep(step: FlowStep, vars?: Record<string, string>): Promi
     read: resolveString(step.read, templateVars),
     on: resolveString(step.on, templateVars),
     release: step.release ? resolveString(step.release, templateVars) : undefined,
-    expect: typeof step.expect === "string" ? parseFloat(resolveString(step.expect, templateVars)) || 0 : step.expect,
+    expect: typeof step.expect === "string" ? parseFloat(resolveString(step.expect, templateVars)) : step.expect,
     only_if: resolvedOnlyIf
   }
 }

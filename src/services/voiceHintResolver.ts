@@ -1,7 +1,7 @@
 import type { Telemetry } from "@/store/telemetryStore"
 import { useTransitionStore } from "@/store/transitionStore"
 
-// Result for VoiceGuide UI — phrases must match CopilotSpeech grammar
+// Result for the status panel — phrases must match CopilotSpeech grammar
 export type VoiceHintPhase = {
   id: string
   title: string
@@ -9,6 +9,7 @@ export type VoiceHintPhase = {
 }
 
 const N1_IDLE_MAX = 15
+const FLAPS_POSITIONS = ["0", "1", "2", "3", "full"]
 const TAXI_MAX_IAS = 45
 const LINEUP_MAX_IAS = 60
 // Level enough to count as cruise, not a climb or descent
@@ -16,7 +17,7 @@ const CRUISE_VS_LIMIT = 300
 // Approach checklist is due from here on the way down
 const APPROACH_PREP_ALT = 18000
 
-function num(t: Telemetry | null, key: string): number | null {
+function num(t: Telemetry | null, key: keyof Telemetry): number | null {
   if (!t) return null
   const v = t[key]
   return typeof v === "number" ? v : null
@@ -33,6 +34,10 @@ function enginesOff(t: Telemetry | null): boolean {
   const n1 = num(t, "engine1N1") ?? 0
   const n2 = num(t, "engine2N1") ?? 0
   return m1 < 0.5 && m2 < 0.5 && n1 < N1_IDLE_MAX && n2 < N1_IDLE_MAX
+}
+
+function enginesOffList(t: Telemetry): number[] {
+  return ([1, 2] as const).filter((n) => (num(t, `engineMaster${n}`) ?? 0) < 0.5)
 }
 
 type ResolveVoiceHintsArgs = {
@@ -60,6 +65,7 @@ export function resolveVoiceHints(args: ResolveVoiceHintsArgs): VoiceHintPhase |
   const alt = num(t, "alt") ?? 0
   const radioAlt = num(t, "radioAlt") ?? 0
   const flapsIndex = num(t, "flapsIndex") ?? 0
+  const flapsLever = Math.round(flapsIndex)
   const ground = isOnGround(t)
   const engOff = enginesOff(t)
   const { transitionAltitude, transitionLevel } = useTransitionStore.getState()
@@ -75,11 +81,11 @@ export function resolveVoiceHints(args: ResolveVoiceHintsArgs): VoiceHintPhase |
     if (
       (lastFl === "takeoff" || lastFl === "packs_on" || lastFl === "after_takeoff") &&
       !descending &&
-      flapsIndex > 0
+      flapsLever > 0
     ) {
       const climb: string[] = []
       if (landingGear === 1) climb.push("gear up")
-      climb.push("flaps X")
+      climb.push(`flaps ${FLAPS_POSITIONS[flapsLever - 1]}`)
       if (!autopilotOn) climb.push("autopilot on")
       return {
         id: "initial_climb",
@@ -108,7 +114,7 @@ export function resolveVoiceHints(args: ResolveVoiceHintsArgs): VoiceHintPhase |
     if (lastCl === "approach" && (landingGear !== 1 || flapsIndex < 3)) {
       const config: string[] = []
       if (landingGear !== 1) config.push("gear down")
-      config.push("flaps X")
+      if (flapsLever < FLAPS_POSITIONS.length - 1) config.push(`flaps ${FLAPS_POSITIONS[flapsLever + 1]}`)
       return {
         id: "approach",
         title: "Approach",
@@ -274,7 +280,7 @@ export function resolveVoiceHints(args: ResolveVoiceHintsArgs): VoiceHintPhase |
     return {
       id: "engine_start",
       title: "Engine start",
-      phrases: ["starting engine X", "starting number X"]
+      phrases: enginesOffList(t).map((n) => `starting engine ${n}`)
     }
   }
 

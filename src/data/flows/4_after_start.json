@@ -39,12 +39,6 @@
       "on": "S_ECAM_STATUS",
       "press": true,
       "expect": 1
-    },
-    {
-      "label": "Dome off",
-      "read": "(L:S_OH_INT_LT_DOME)",
-      "on": "0 (>L:S_OH_INT_LT_DOME)",
-      "expect": 0
     }
   ]
 }
