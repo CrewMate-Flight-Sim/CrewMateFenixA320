@@ -22,7 +22,7 @@ pub async fn open_landing_window(app_handle: AppHandle) -> Result<(), String> {
         "src/windows/landing/landing.html",
         "Landing Plan",
         350.0,
-        200.0,
+        225.0,
         false,
     )
 }
@@ -35,7 +35,7 @@ pub async fn open_settings_window(app_handle: AppHandle) -> Result<(), String> {
         "src/windows/settings/settings.html",
         "Settings",
         385.0,
-        640.0,
+        730.0,
         false,
     )
 }

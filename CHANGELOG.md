@@ -1,8 +1,27 @@
 # Changelog
 
-## [0.9.2] - Unreleased
+## [1.0.0] - Unreleased
 
-- Talking to ATC in another app could trigger the FO - a new Hold to Mute button in Settings mutes the mic while held, and can be the same button as your ATC talk key - @marxio09dio
+- Talking to ATC in another app could trigger the FO - a new Hold to mute button in Settings mutes the mic while held, and can be the same button as your ATC talk key - @marxio09dio
+- Opening Settings with a specific microphone selected restarted the speech engine, so the FO missed anything said at that moment - it now keeps listening - @marxio09dio
+- The main window was hard to read at a glance - it now shows in a word whether the FO can hear you, the current flow or checklist item with its progress, and what you can say - @marxio09dio
+- A flow could end with steps that never took effect and say nothing - the FO now tries a switch again, and the main window lists what is still not done and offers to run the flow again - @marxio09dio
+- Takeoff flaps or trim missing from the MCDU were skipped without a word - the main window now shows them as not done, and the FO says "check flaps" - @marxio09dio
+- The engine shutdown, parking and securing flows could be started in flight - the FO now refuses them until the aircraft is on the ground - @marxio09dio
+- "Set go around altitude" dialed 0 when the missed approach altitude in the Landing Plan was empty - the FO now leaves the dial alone - @marxio09dio
+- The FO called "glide" on small glideslope deviations and down to 50 ft - the call now comes above 1 dot and stops below 100 ft - @marxio09dio
+- Dome light went off at the end of the After Start flow - the FO now turns it off on "clear left" - @marxio09dio
+- The FO always switched the wing lights on at 10,000 ft in descent, which is not standard everywhere - it can now be switched off in Settings - @marxio09dio
+- The flight controls check gave no hint of the order the FO expects - the main window now shows the next position to move to - @marxio09dio
+- "You can say" showed phrases like "flaps X" - it now shows the next flap setting and the engine number - @marxio09dio
+- The FO ignored commands while outside or during a checklist without saying why - the main window now shows the reason - @marxio09dio
+- The preflight countdown could not be stopped - it now has a Stop button - @marxio09dio
+- Flows were one long list - they are now grouped by phase of flight, with the current phase first - @marxio09dio
+- The user manual was only in the installation folder - a Manual button in Settings now opens it - @marxio09dio
+- Esc did nothing in Settings and the plan windows - it now closes them - @marxio09dio
+- Voice Sensitivity worked the opposite way its name suggests - it is now called Required confidence and behaves as before - @marxio09dio
+- Keep on top was forgotten when CrewMate closed - it is now remembered - @marxio09dio
+- CrewMate has a new icon - @marxio09dio
 
 ## [0.9.1] - 2026-11-13
 

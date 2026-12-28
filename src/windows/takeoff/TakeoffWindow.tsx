@@ -1,18 +1,17 @@
 import { emit } from "@tauri-apps/api/event"
 import { getCurrentWindow } from "@tauri-apps/api/window"
-import { Info } from "lucide-react"
 import { useEffect } from "react"
 
+import { PlanField } from "@/components/PlanField"
 import { Button } from "@/components/ui/button"
-import { Label } from "@/components/ui/label"
-import { TooltipProvider, Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip"
+import { NativeSelect } from "@/components/ui/native-select"
+import { useCloseOnEscape } from "@/hooks/useCloseOnEscape"
 import { usePerformanceStore } from "@/store/performanceStore"
-
-const SELECT_CLS =
-  "w-full h-8 bg-slate-900/50 border border-slate-600 text-white text-xs rounded-md px-2 focus:outline-none focus:ring-2 focus:ring-cyan-500"
 
 export function TakeoffWindow() {
   const { takeoff, setTakeoffData } = usePerformanceStore()
+
+  useCloseOnEscape()
 
   useEffect(() => {
     getCurrentWindow()
@@ -20,74 +19,39 @@ export function TakeoffWindow() {
       .catch(() => {})
   }, [])
 
-  const handleChange = (name: string, value: string | number) => {
+  const handleSelectChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const { name, value } = e.target
     setTakeoffData({ [name]: value } as Partial<typeof takeoff>)
     emit("takeoff-updated", { ...takeoff, [name]: value })
   }
 
-  const handleSelectChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    handleChange(e.target.name, e.target.value)
-  }
-
-  const labelRow = "flex items-center gap-1 h-4"
-
   return (
-    <div className="h-screen bg-black text-white p-3 flex flex-col gap-3">
-      {/* Packs + Anti Ice */}
-      <div className="grid grid-cols-2 gap-2">
-        <div className="space-y-1">
-          <div className={labelRow}>
-            <Label htmlFor="packs" className="text-[10px] font-mono text-cyan-400 uppercase tracking-widest">
-              Packs
-            </Label>
-          </div>
-
-          <select id="packs" name="packs" value={takeoff.packs} onChange={handleSelectChange} className={SELECT_CLS}>
+    <main className="flex h-screen flex-col gap-2.5 bg-background p-3.5 text-foreground">
+      <div className="grid grid-cols-2 gap-2.5">
+        <PlanField id="packs" label="Packs">
+          <NativeSelect id="packs" name="packs" value={takeoff.packs} onChange={handleSelectChange}>
             <option value="on">ON</option>
             <option value="off">OFF</option>
             <option value="apu">APU TO PACK</option>
-          </select>
-        </div>
+          </NativeSelect>
+        </PlanField>
 
-        <div className="space-y-1">
-          <div className={labelRow}>
-            <Label htmlFor="antiIce" className="text-[10px] font-mono text-cyan-400 uppercase tracking-widest">
-              Anti Ice
-            </Label>
-
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Info className="w-3 h-3 text-slate-400 cursor-help" />
-                </TooltipTrigger>
-                <TooltipContent className="text-xs max-w-[200px]">
-                  Other than OFF will not set the flaps automatically on after start flow. You will need to order when
-                  close to runway.
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
-          </div>
-
-          <select
-            id="antiIce"
-            name="antiIce"
-            value={takeoff.antiIce}
-            onChange={handleSelectChange}
-            className={SELECT_CLS}
-          >
+        <PlanField
+          id="antiIce"
+          label="Anti ice"
+          hint="With ENG or ENG+WING, the After Start flow leaves the flaps up. Ask for them when close to the runway."
+        >
+          <NativeSelect id="antiIce" name="antiIce" value={takeoff.antiIce} onChange={handleSelectChange}>
             <option value="off">OFF</option>
             <option value="oneng">ENG</option>
             <option value="onengwing">ENG+WING</option>
-          </select>
-        </div>
+          </NativeSelect>
+        </PlanField>
       </div>
 
-      <Button
-        onClick={() => getCurrentWindow().close()}
-        className="w-full h-8 bg-cyan-700 hover:bg-cyan-800 text-white font-semibold text-sm mt-3"
-      >
-        Ok
+      <Button onClick={() => getCurrentWindow().close()} className="mt-auto w-full">
+        Close
       </Button>
-    </div>
+    </main>
   )
 }

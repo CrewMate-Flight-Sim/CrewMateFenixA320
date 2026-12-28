@@ -22,6 +22,12 @@
         "option": "settings.lightsControlMode",
         "one_of": ["virtual"]
       }
+    },
+    {
+      "label": "Dome off",
+      "read": "(L:S_OH_INT_LT_DOME)",
+      "on": "0 (>L:S_OH_INT_LT_DOME)",
+      "expect": 0
     }
   ]
 }

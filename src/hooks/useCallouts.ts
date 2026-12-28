@@ -206,7 +206,9 @@ type DeviationCall = "speed" | "sinkRate" | "bank" | "pitch" | "loc" | "glide"
 const DEVIATION_MIN_RA = 50
 const DEVIATION_MAX_RA = 1000
 const DEVIATION_REARM_MS = 5000
-const DOTS_LIMIT = 0.5
+const LOC_DOTS_LIMIT = 0.5
+const GLIDE_DOTS_LIMIT = 1
+const GLIDE_MIN_RA = 100
 const LOC_DEGREES_PER_DOT = 0.8
 const GLIDE_DEGREES_PER_DOT = 0.4
 
@@ -227,8 +229,11 @@ function exceededDeviations(t: Telemetry): Record<DeviationCall, boolean> {
     sinkRate: t.vs < -1000,
     bank: Math.abs(t.bankDegrees) > 6,
     pitch: pitchUp > 10 || pitchUp < 0,
-    loc: t.locValid > 0.5 && Math.abs(t.locDeviation) / LOC_DEGREES_PER_DOT > DOTS_LIMIT,
-    glide: t.glideValid > 0.5 && Math.abs(t.glideDeviation) / GLIDE_DEGREES_PER_DOT > DOTS_LIMIT
+    loc: t.locValid > 0.5 && Math.abs(t.locDeviation) / LOC_DEGREES_PER_DOT > LOC_DOTS_LIMIT,
+    glide:
+      t.glideValid > 0.5 &&
+      t.radioAlt >= GLIDE_MIN_RA &&
+      Math.abs(t.glideDeviation) / GLIDE_DEGREES_PER_DOT > GLIDE_DOTS_LIMIT
   }
 }
 
