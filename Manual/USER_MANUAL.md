@@ -100,7 +100,7 @@ This tutorial assumes you are parked at the gate with the aircraft cold and dark
 
 Say "Let's prepare the aircraft" to start the preflight timer. **Stop** in the main window ends it. The times count down to the planned off-block time.
 
-- **T-30:** the FO does the preliminary cockpit preparation and sets the parking brake for the walkaround. With external power on, the FO leaves the APU to you: say "Start the APU" before T-6.
+- **T-30:** the FO does the preliminary cockpit preparation and sets the parking brake for the walkaround. The FO leaves the APU to you: say "Start the APU" before T-6.
 - **T-28:** the FO leaves for the walkaround. You start your cockpit preparation.
 - **T-23:** the FO comes back, reports "walkaround completed, all good no issues found" and does the right-hand side of the cockpit preparation.
 - **T-20:** departure briefing. Select packs and anti-ice in the **Takeoff Plan** window. The FO reads the V-speeds, flaps and trim from the MCDU PERF TAKE OFF page. With flaps missing there, the FO says "check flaps" and does not move the lever.

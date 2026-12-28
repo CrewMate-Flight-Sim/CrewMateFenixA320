@@ -1,6 +1,6 @@
 # Changelog
 
-## [1.0.0] - Unreleased
+## [1.0.0] - 2026-12-28
 
 - Talking to ATC in another app could trigger the FO - a new Hold to mute button in Settings mutes the mic while held, and can be the same button as your ATC talk key - @marxio09dio
 - Opening Settings with a specific microphone selected restarted the speech engine, so the FO missed anything said at that moment - it now keeps listening - @marxio09dio
@@ -10,6 +10,7 @@
 - The engine shutdown, parking and securing flows could be started in flight - the FO now refuses them until the aircraft is on the ground - @marxio09dio
 - "Set go around altitude" dialed 0 when the missed approach altitude in the Landing Plan was empty - the FO now leaves the dial alone - @marxio09dio
 - The FO called "glide" on small glideslope deviations and down to 50 ft - the call now comes above 1 dot and stops below 100 ft - @marxio09dio
+- The FO started the APU in the preliminary cockpit preparation when external power was off - the APU is now always left to the PF, who can say "start the APU" - @alexlenh
 - Dome light went off at the end of the After Start flow - the FO now turns it off on "clear left" - @marxio09dio
 - The FO always switched the wing lights on at 10,000 ft in descent, which is not standard everywhere - it can now be switched off in Settings - @marxio09dio
 - The flight controls check gave no hint of the order the FO expects - the main window now shows the next position to move to - @marxio09dio
