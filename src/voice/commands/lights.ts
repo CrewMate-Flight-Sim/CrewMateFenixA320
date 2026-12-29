@@ -1,4 +1,4 @@
-import { setLvar } from "@/API/simvarApi"
+import { setLvar } from "@/api/simvarApi"
 
 // Positions: landing 0 RETRACT, 1 OFF, 2 ON; strobe 0 OFF, 1 AUTO, 2 ON; nose 0 OFF, 1 TAXI, 2 TO
 export async function setLandingLights(position: number) {

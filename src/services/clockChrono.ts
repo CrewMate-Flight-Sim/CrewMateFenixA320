@@ -1,4 +1,4 @@
-import { pressButton, readLvar, setLvar } from "@/API/simvarApi"
+import { pressButton, readLvar, setLvar } from "@/api/simvarApi"
 import { delay } from "@/lib/utils"
 
 // Main panel clock: CHR toggles start/stop and resumes from the old time, so a fresh start goes through RST

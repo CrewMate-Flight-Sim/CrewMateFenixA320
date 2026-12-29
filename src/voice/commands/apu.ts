@@ -1,4 +1,4 @@
-import { pressButton, setLvar } from "@/API/simvarApi"
+import { pressButton, setLvar } from "@/api/simvarApi"
 import { delay } from "@/lib/utils"
 
 export async function setStartAPU(position: number) {

@@ -1,4 +1,4 @@
-import { setLvar } from "@/API/simvarApi"
+import { setLvar } from "@/api/simvarApi"
 
 // Latched pushbutton: 0 OFF, 1 ON
 export async function setBrakeFan(position: number) {

@@ -1,6 +1,6 @@
 import { useEffect } from "react"
 
-import { readDataRef } from "@/API/fenixApi"
+import { readDataRef } from "@/api/fenixApi"
 import { useTelemetryStore } from "@/store/telemetryStore"
 import { useTransitionStore } from "@/store/transitionStore"
 

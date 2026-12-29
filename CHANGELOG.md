@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.0.1] - xxxx-xx-xx
+
+- If you started a checklist or flow while another was running, you could not cancel the new one - "cancel checklist" and the stop button now work - @marxio09dio
+- The shutdown flow did not start when "shutdown engine two" cut the last running engine - it now starts once both engines are off - @marxio09dio
+- With "Hold checklist on incorrect item" off, a checklist with a failed item still showed as complete - the main window now lists what failed - @marxio09dio
+- The FO could say "reverse green" or "decel" a second time - each is now called once per landing or rejected takeoff - @marxio09dio
+- Opening the app in flight could set off callouts that did not apply, like "ten thousand" - the FO now waits for the next real one - @marxio09dio
+- After closing the sim, the app still showed as connected and did not pick up a restarted sim - it now shows "Waiting for the aircraft" and reconnects by itself - @marxio09dio
+
 ## [1.0.0] - 2026-12-28
 
 - Talking to ATC in another app could trigger the FO - a new Hold to mute button in Settings mutes the mic while held, and can be the same button as your ATC talk key - @marxio09dio

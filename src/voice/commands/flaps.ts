@@ -1,6 +1,6 @@
 import { delay } from "@/lib/utils"
+import { playSound } from "@/services/audio/playSounds"
 import { moveFlapsLever } from "@/services/flapsLever"
-import { playSound } from "@/services/playSounds"
 import { useTelemetryStore } from "@/store/telemetryStore"
 
 type A32XVariant = "A319" | "A320" | "A321"

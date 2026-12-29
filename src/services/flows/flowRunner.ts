@@ -1,15 +1,14 @@
-import { holdButton, pressButton, readSimvar, simvarSet } from "@/API/simvarApi"
+import { holdButton, pressButton, readSimvar, simvarSet } from "@/api/simvarApi"
 import { delay } from "@/lib/utils"
 import { apuFlapRemainingMs, isApuAvail } from "@/services/apuFlap"
-import { chronoSeconds, stopChrono } from "@/services/clockChrono"
+import { playSound, playSoundAndWait, waitForSoundFinished } from "@/services/audio/playSounds"
 import { moveFlapsLever } from "@/services/flapsLever"
-import { getFlowById, resolveFlow } from "@/services/flowLoader"
-import { playSound, playSoundAndWait, waitForSoundFinished } from "@/services/playSounds"
+import { getFlowById, resolveFlow } from "@/services/flows/flowLoader"
+import { postLandingCooldown } from "@/services/postLandingCooldown"
 import { useFlowStore } from "@/store/flowStore"
 import { usePerformanceStore } from "@/store/performanceStore"
 import { useSettingsStore } from "@/store/settingsStore"
 import { useTelemetryStore } from "@/store/telemetryStore"
-import type { Telemetry } from "@/store/telemetryStore"
 import { useVoiceHintProgressStore } from "@/store/voiceHintProgressStore"
 import type { Flow, FlowCondition, FlowStep, FlowConditionValue } from "@/types/flow"
 
@@ -106,139 +105,23 @@ async function conditionHolds(step: FlowStep, condition: FlowCondition): Promise
 }
 
 // ---------------------------------------------------------------------------
-// Post-landing timer
-// ---------------------------------------------------------------------------
-
-class PostLandingTimer {
-  private active = false
-  // Armed only by a reset on the ground, so a chrono already past 3:00 at app start or touchdown stays quiet
-  private expired = true
-  private readonly THRESHOLD = 300
-  public onReset?: () => void
-
-  get isActive(): boolean {
-    return this.active
-  }
-
-  constructor() {
-    useTelemetryStore.subscribe((state) => {
-      this.onTelemetry(state.telemetry)
-    })
-  }
-
-  private onTelemetry(telemetry: Telemetry | null): void {
-    if (!telemetry) return
-    if (typeof telemetry.foChrono !== "number") return
-
-    // A chrono started for takeoff would otherwise reach 3:00 in the climb
-    if (!telemetry.onGround) {
-      this.active = false
-      this.expired = true
-      return
-    }
-
-    const chronoValue = chronoSeconds(telemetry.foChrono)
-    const enginesOff = telemetry.engineMaster1 === 0 && telemetry.engineMaster2 === 0
-
-    // Chrono reset or cleared — re-arm for the cool down, unless the engines are already off and there is nothing to time
-    if (chronoValue <= 0) {
-      this.active = false
-      this.expired = enginesOff
-      this.onReset?.()
-      return
-    }
-
-    if (this.expired) return
-
-    // Both engines shut down before the time is up: the cool down is over, so the chrono stops without a call
-    if (enginesOff) {
-      this.active = false
-      this.expired = true
-      void stopChrono()
-      return
-    }
-
-    if (chronoValue < this.THRESHOLD) {
-      this.active = true
-      return
-    }
-
-    this.active = false
-    this.expired = true
-    void this.fireExpiry()
-  }
-
-  private async fireExpiry(): Promise<void> {
-    await stopChrono()
-    try {
-      await playSound("three_minutes.ogg")
-    } catch (err) {
-      console.error("[FlowRunner] Failed to play post-landing expiry announcement:", err)
-    }
-  }
-}
-
-// ---------------------------------------------------------------------------
 // Flow runner
 // ---------------------------------------------------------------------------
 
 class FlowRunner {
   private abortController: AbortController | null = null
-  private lastCompletedFlow: string | null = null
-  private coolDownWarningPlayed = false
-  readonly postLandingTimer = new PostLandingTimer()
 
-  constructor() {
-    // Reset flags on timer reset
-    this.postLandingTimer.onReset = () => {
-      this.lastCompletedFlow = null
-      this.coolDownWarningPlayed = false
-    }
-
-    // SCENARIO 1: Real-time telemetry check (Independent of running flows)
-    useTelemetryStore.subscribe((state) => {
-      void this.checkParkingBrakeAndTaxiLight(state.telemetry)
-    })
-  }
-
-  // ── Scenario 1: Real-time telemetry monitoring ────────────────────────────
-
-  private async checkParkingBrakeAndTaxiLight(telemetry: Telemetry | null): Promise<void> {
-    if (!telemetry) return
-
-    // With the cool down switched off there is nothing to warn about
-    const { postLandingShutdownEnabled } = useSettingsStore.getState()
-    if (!postLandingShutdownEnabled) return
-
-    if (
-      this.lastCompletedFlow === "after_landing" &&
-      this.postLandingTimer.isActive &&
-      telemetry.parkingBrake > 0.5 &&
-      telemetry.taxiLight === 0 // S_OH_EXT_LT_NOSE 0 = nose light off
-    ) {
-      await this.warnCoolDownNotPassed()
-    }
-  }
-
-  // Once per landing: parking and the shutdown request would otherwise both say it
-  private async warnCoolDownNotPassed(): Promise<void> {
-    if (this.coolDownWarningPlayed) return
-    this.coolDownWarningPlayed = true
-    await playSound("three_minutes_not_passed.ogg")
-  }
-
-  // ── Scenario 2: Precondition Guard on Flow Execution ─────────────────────
+  // ── Precondition guard ────────────────────────────────────────────────────
 
   private async checkPreconditions(flowId: string): Promise<string | null> {
-    const settings = useSettingsStore.getState()
     const { telemetry } = useTelemetryStore.getState()
 
     if (telemetry && telemetry.onGround < 0.5 && GROUND_ONLY_FLOWS.has(flowId)) {
       return "This flow can only run on the ground."
     }
 
-    if (settings.postLandingShutdownEnabled && this.postLandingTimer.isActive && BLOCKED_FLOWS.has(flowId)) {
-      await this.warnCoolDownNotPassed()
+    if (BLOCKED_FLOWS.has(flowId) && postLandingCooldown.isCoolingDown()) {
+      await postLandingCooldown.warnNotPassed()
       return "The engines are still cooling down after landing."
     }
 
@@ -266,7 +149,6 @@ class FlowRunner {
       return
     }
 
-    // Scenario 2 Check: Blocks flow & plays sound if timer is running
     const preconditionError = await this.checkPreconditions(flowId)
     if (preconditionError) {
       // No current flow tells the status panel that this one never started
@@ -275,16 +157,20 @@ class FlowRunner {
       return
     }
 
+    const controller = new AbortController()
+    this.abortController = controller
+    const { signal } = controller
+
     const flow: Flow = await resolveFlow(rawFlow)
+    // Cancelled or replaced while the MCDU was being read
+    if (signal.aborted) return
     store.setFlow(flow)
     store.setExecutionState("running")
-
-    this.abortController = new AbortController()
-    const { signal } = this.abortController
 
     try {
       await this.playFlowStartSound(flow, signal)
       await this.runSteps(flow, signal)
+      signal.throwIfAborted()
 
       useFlowStore.getState().setExecutionState("completed")
       this.onFlowCompleted(flow)
@@ -292,13 +178,15 @@ class FlowRunner {
       await this.playFlowEndSound(flow)
     } catch (err) {
       if (signal.aborted) {
-        useFlowStore.getState().setExecutionState("aborted")
+        // If another flow replaced this one, the status already belongs to the new flow
+        if (!this.abortController) useFlowStore.getState().setExecutionState("aborted")
       } else {
         useFlowStore.getState().setError(err instanceof Error ? err.message : String(err))
         useFlowStore.getState().setExecutionState("error")
       }
     } finally {
-      this.abortController = null
+      // A replaced flow can end after the new one starts, and must not clear the new one's controller
+      if (this.abortController === controller) this.abortController = null
     }
   }
 
@@ -511,6 +399,7 @@ class FlowRunner {
       // A quick step may check at once, but retries still give the sim time to report the new value
       if (attempt > 0 || !step.skip_delay) await delay(STEP_VERIFY.DELAY)
       const newValue = await readSimvar(step.read)
+      signal.throwIfAborted()
       if (simvarMatchesExpected(newValue, expectedValue)) {
         verified = true
         break
@@ -546,7 +435,7 @@ class FlowRunner {
   // ── Flow completion side-effects ──────────────────────────────────────────
 
   private onFlowCompleted(flow: Flow): void {
-    this.lastCompletedFlow = flow.id // Track last executed flow ID
+    postLandingCooldown.flowCompleted(flow.id)
     const voiceHints = useVoiceHintProgressStore.getState()
     voiceHints.recordFlowCompleted(flow.id)
   }

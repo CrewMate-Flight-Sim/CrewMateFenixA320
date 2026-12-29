@@ -1,5 +1,5 @@
-import { readDataRef } from "@/API/fenixApi"
-import { readLvar } from "@/API/simvarApi"
+import { readDataRef } from "@/api/fenixApi"
+import { readLvar } from "@/api/simvarApi"
 
 // The trim wheel LVar is thousandths of a degree, positive nose up
 export const PITCH_TRIM_SCALE = 1000

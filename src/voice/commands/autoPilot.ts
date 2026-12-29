@@ -1,6 +1,6 @@
-import { pushPullKnob, readLvar, setLitButton, setLvar } from "@/API/simvarApi"
+import { pushPullKnob, readLvar, setLitButton, setLvar } from "@/api/simvarApi"
 import { delay } from "@/lib/utils"
-import { playSound } from "@/services/playSounds"
+import { playSound } from "@/services/audio/playSounds"
 
 // Readback rounds are capped so a dashed window, which keeps showing the managed target, can't keep the knob turning
 const MAX_TURN_ROUNDS = 5

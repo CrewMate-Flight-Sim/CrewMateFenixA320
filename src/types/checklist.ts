@@ -44,7 +44,6 @@ export interface Checklist {
   name: string
   items: ChecklistItem[]
   completion: string
-  mode?: "silent"
 }
 
 export type ChecklistStepStatus = "pending" | "active" | "complete" | "failed"

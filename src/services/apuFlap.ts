@@ -7,7 +7,13 @@ let avail = false
 let availOffAt = 0
 
 useTelemetryStore.subscribe(({ telemetry }) => {
-  const nowAvail = telemetry?.apuAvail === 1
+  // Sim closed: the APU didn't go off, and the next flight has nothing to wait for
+  if (!telemetry) {
+    avail = false
+    availOffAt = 0
+    return
+  }
+  const nowAvail = telemetry.apuAvail === 1
   if (avail && !nowAvail) availOffAt = Date.now()
   avail = nowAvail
 })

@@ -1,8 +1,8 @@
 import { useMemo } from "react"
 
-import { getDisplayResponses } from "@/services/checklistResponseHelper"
-import { resolveVoiceHints } from "@/services/voiceHintResolver"
-import type { VoiceHintPhase } from "@/services/voiceHintResolver"
+import { getDisplayResponses } from "@/services/voiceHints/checklistResponseHelper"
+import { resolveVoiceHints } from "@/services/voiceHints/voiceHintResolver"
+import type { VoiceHintPhase } from "@/services/voiceHints/voiceHintResolver"
 import { useChecklistStore } from "@/store/checklistStore"
 import { useGroundEngineerStore } from "@/store/groundEngineerStore"
 import { usePreflightTimerStore } from "@/store/preflightTimerStore"
@@ -29,8 +29,7 @@ export function useVoiceHints({ voiceEnabled, connected }: UseVoiceHintsOptions)
   return useMemo(() => {
     if (!voiceEnabled || !connected) return null
 
-    const voiceChecklistRunning =
-      executionState === "running" && currentChecklist !== null && currentChecklist.mode !== "silent"
+    const voiceChecklistRunning = executionState === "running" && currentChecklist !== null
 
     // While a challenge/response checklist is active, show expected response phrases
     if (voiceChecklistRunning && currentChecklist) {

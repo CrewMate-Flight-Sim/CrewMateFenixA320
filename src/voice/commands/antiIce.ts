@@ -1,4 +1,4 @@
-import { setLvar } from "@/API/simvarApi"
+import { setLvar } from "@/api/simvarApi"
 
 export async function setEngAntiIce(position: number) {
   await setLvar(position, "S_OH_PNEUMATIC_ENG1_ANTI_ICE", "engine 1 anti-ice")

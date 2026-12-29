@@ -1,6 +1,6 @@
 import { useEffect } from "react"
 
-import { readDataRef } from "@/API/fenixApi"
+import { readDataRef } from "@/api/fenixApi"
 import { getTakeoffCg } from "@/services/pitchTrim"
 import { useFenixDataStore } from "@/store/fenixDataStore"
 import { usePerformanceStore } from "@/store/performanceStore"

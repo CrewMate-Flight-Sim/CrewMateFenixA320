@@ -1,4 +1,4 @@
-import { setLvar } from "@/API/simvarApi"
+import { setLvar } from "@/api/simvarApi"
 
 // The A320 switch has no AUTO: 0 OFF, 1 ON
 export async function setSeatBelts(position: number) {

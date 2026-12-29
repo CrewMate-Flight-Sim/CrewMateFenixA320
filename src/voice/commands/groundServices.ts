@@ -1,8 +1,8 @@
-import { writeDataRef } from "@/API/fenixApi"
-import { gsxClient } from "@/API/gsxApi"
-import { readLvar } from "@/API/simvarApi"
+import { writeDataRef } from "@/api/fenixApi"
+import { gsxClient } from "@/api/gsxApi"
+import { readLvar } from "@/api/simvarApi"
 import { delay } from "@/lib/utils"
-import { playSound } from "@/services/playSounds"
+import { playSound } from "@/services/audio/playSounds"
 import { useSettingsStore } from "@/store/settingsStore"
 
 gsxClient.connect()

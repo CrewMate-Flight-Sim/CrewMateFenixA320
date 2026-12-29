@@ -1,4 +1,4 @@
-import { simvarSet } from "@/API/simvarApi"
+import { simvarSet } from "@/api/simvarApi"
 
 const FLAPS_LEVER_MAX = 4
 

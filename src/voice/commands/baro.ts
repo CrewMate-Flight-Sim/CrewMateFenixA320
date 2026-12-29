@@ -1,4 +1,4 @@
-import { pushPullKnob, readLvar } from "@/API/simvarApi"
+import { pushPullKnob, readLvar } from "@/api/simvarApi"
 
 // Each EFIS has its own knob
 const KNOBS = [
